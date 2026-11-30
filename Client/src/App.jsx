@@ -9,6 +9,7 @@ import Account from "./components/Account/Account";
 import LoginPage from "./components/Auth/LoginPage";
 import SignupPage from "./components/Auth/SignupPage";
 import ShopkeeperDashboard from "./Dashboard/Shopkeeper";
+import EditProduct from "./Dashboard/EditPage";
 
 function App() {
   let location = useLocation();
@@ -26,11 +27,12 @@ function App() {
         <Route path='/Login' element={<LoginPage></LoginPage>}></Route>
         <Route path='/Signup' element={<SignupPage></SignupPage>}></Route>
         <Route path='/shop/shopDashboard' element={<ShopkeeperDashboard></ShopkeeperDashboard>}></Route>
+        <Route path='/shop/shopDashboard/:id' element={<EditProduct></EditProduct>}></Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {!hideLayout && <Footer></Footer>}
     </>
-  );
+  ); 
 }
 
 export default App;

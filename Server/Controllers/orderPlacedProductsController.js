@@ -16,7 +16,7 @@ const orderPlacedProducts = async (req, res) => {
                     productName: product.productId.Name,
                     productQty: product.quantity,
                     productTotalPrice: product.price
-                });
+                }); 
             });
         });
         return res.json({ success: true, orders: arr });

@@ -6,7 +6,7 @@ const uploadProduct = async (req, res) => {
 
     try {
         const addProduct = new ProductModel({
-            Name: title,
+            Name: title, 
             Image: path,
             Category: category,
             Price: originalPrice,

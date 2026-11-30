@@ -2,15 +2,20 @@ const bcrypt = require("bcrypt");
 const userModel = require("../Schema/UserSchema");
 const createToken = require("../Util/SecretToken");
 
+
 const signUpController = async (req, res) => {
     const { name, email, password, confirmPassword, role } = req.body;
+
     if (!name || !email || !password || !confirmPassword) {
         return res.status(400).json({ success: false, message: "Input fields are missing" });
     }
+
     if (password != confirmPassword) {
-        return res.status(400).json({ suceess: false, message: "Password not matches" });
+        return res.status(400).json({ success: false, message: "Password not matches" });
     }
+
     const user = await userModel.findOne({ email });
+
     if (user) {
         return res.status(409).json({ success: false, message: "user already exists" });
     }
@@ -29,7 +34,7 @@ const signUpController = async (req, res) => {
 
     const token = createToken(result._id);
 
-    if (user.role == "user") {
+    if (result.role == "user") {
         res.cookie("userToken", token, {
             withCredentials: true,
             httpOnly: false,

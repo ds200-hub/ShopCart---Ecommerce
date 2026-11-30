@@ -33,18 +33,21 @@ export default function ShopkeeperDashboard() {
     const [imagePreview, setImagePreview] = useState(null);
     const [myProducts, setMyProducts] = useState([]);
     const [sellerId, setSellerId] = useState();
+    const [filterProduct, setFilterProduct] = useState([]);
 
     const getVerify = async () => {
         try {
             const isUser = await axios.get(`${URL}/userVerification`, { withCredentials: true });
             const { success, userId, role } = isUser.data;
+
             if (success && role === "seller") {
                 setSellerId(userId);
                 const res = await axios.post(
-                    `${URL}/sellerProducts`,
+                    `${URL}/sellerProducts`, 
                     { userId }
                 );
                 setMyProducts(res.data.result);
+                setFilterProduct(res.data.result);
             } else {
                 navigate("/Login");
             }
@@ -141,13 +144,31 @@ export default function ShopkeeperDashboard() {
     };
 
     const handleLogout = async () => {
-        const res = await axios.post(`${URL}/deleteCookie`, {role: "seller"}, { withCredentials: true });
+        const res = await axios.post(`${URL}/deleteCookie`, { role: "seller" }, { withCredentials: true });
         const { success } = res.data;
         if (success) {
             navigate("/Login");
             return;
         }
     };
+
+    const handleInput = (e) => {
+        const value = e.target.value;
+
+        const products = myProducts.filter((product) => {
+            return product.Name.toLowerCase().includes(value.toLowerCase());
+        });
+
+        if (value.trim().length !== 0) {
+            setFilterProduct(products);
+        } else {
+            setFilterProduct(myProducts);
+        }
+    };
+
+    const handleEdit = (id) => {
+        navigate(`/shop/shopDashboard/${id}`);
+    }
 
     return (
         <div className="min-h-screen bg-gray-50 text-gray-800 font-sans">
@@ -190,67 +211,25 @@ export default function ShopkeeperDashboard() {
                     </div>
                 </section>
 
-                {/* Inventory Analytics Cards */}
-                <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                    <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-xs flex items-center gap-4">
-                        <div className="p-3 bg-amber-100 text-amber-600 rounded-lg">
-                            <FiPackage className="w-6 h-6" />
-                        </div>
-                        <div>
-                            <p className="text-xs font-medium text-gray-500 uppercase">Total Items</p>
-                            <p className="text-2xl font-bold text-gray-900">24</p>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-xs flex items-center gap-4">
-                        <div className="p-3 bg-emerald-100 text-emerald-600 rounded-lg">
-                            <FiCheckCircle className="w-6 h-6" />
-                        </div>
-                        <div>
-                            <p className="text-xs font-medium text-gray-500 uppercase">In Stock</p>
-                            <p className="text-2xl font-bold text-gray-900">20</p>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-xs flex items-center gap-4">
-                        <div className="p-3 bg-rose-100 text-rose-600 rounded-lg">
-                            <FiAlertCircle className="w-6 h-6" />
-                        </div>
-                        <div>
-                            <p className="text-xs font-medium text-gray-500 uppercase">Out of Stock</p>
-                            <p className="text-2xl font-bold text-gray-900">4</p>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-xs flex items-center gap-4">
-                        <div className="p-3 bg-blue-100 text-blue-600 rounded-lg">
-                            <FiShoppingBag className="w-6 h-6" />
-                        </div>
-                        <div>
-                            <p className="text-xs font-medium text-gray-500 uppercase">Active Categories</p>
-                            <p className="text-2xl font-bold text-gray-900">6</p>
-                        </div>
-                    </div>
-                </section>
-
                 {/* Filter and Search Bar */}
                 <section className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs flex flex-col md:flex-row gap-4 justify-between items-center">
                     <div className="relative w-full md:w-96">
                         <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                         <input
                             type="text"
+                            onChange={handleInput}
                             placeholder="Search products by title..."
                             className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
                         />
                     </div>
                 </section>
 
-                {/* Product Inventory Table */}
+                {/* Product Inventory Table with Sticky Header & Vertical Scrolling for > 5 items */}
                 <section className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
-                            <thead>
-                                <tr className="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                            <thead className="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-500 uppercase tracking-wider sticky top-0 z-10">
+                                <tr>
                                     <th className="px-6 py-4">Product Details</th>
                                     <th className="px-6 py-4">Category</th>
                                     <th className="px-6 py-4">Original Price</th>
@@ -260,47 +239,67 @@ export default function ShopkeeperDashboard() {
                                     <th className="px-6 py-4 text-right">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-200 text-sm">
-                                {myProducts.map((product) => (
-                                    <tr key={product._id} className="hover:bg-gray-50/80 transition-colors">
-                                        <td className="px-6 py-4 flex items-center gap-3">
-                                            {product.Image ? (
-                                                <img
-                                                    src={`${product.Image}`}
-                                                    alt={product.Name}
-                                                    className="w-12 h-12 rounded-lg object-cover border border-gray-200 shrink-0"
-                                                />
-                                            ) : (
-                                                <div className="w-12 h-12 rounded-lg bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-400 shrink-0">
-                                                    <FiImage className="w-6 h-6" />
-                                                </div>
-                                            )}
-                                            <div>
-                                                <p className="font-semibold text-gray-900">{product.Name}</p>
-                                                <p className="text-xs text-gray-500">ID: #{product._id ? product._id.slice(-6) : 'PROD'}</p>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 text-gray-600 font-medium">{product.Category}</td>
-                                        <td className="px-6 py-4 text-gray-400 line-through">₹{product.Price}</td>
-                                        <td className="px-6 py-4 font-bold text-gray-900">₹{product.PriceAfterDiscount}</td>
-                                        <td className="px-6 py-4 text-gray-700 font-medium">{product.Stock} pcs</td>
-                                        <td className="px-6 py-4">
-                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-                                                In Stock
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4 text-right space-x-2">
-                                            <button className="p-1.5 text-gray-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors">
-                                                <FiEdit2 className="w-4 h-4" />
-                                            </button>
-                                            <button className="p-1.5 text-gray-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" onClick={() => { handleDelete(product._id) }}>
-                                                <FiTrash2 className="w-4 h-4" />
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
                         </table>
+                        <div className="max-h-[380px] overflow-y-auto">
+                            <table className="w-full text-left border-collapse">
+                                <tbody className="divide-y divide-gray-200 text-sm">
+                                    {filterProduct && filterProduct.length > 0 ? (
+                                        filterProduct.main ? filterProduct.map : filterProduct.map((product) => (
+                                            <tr key={product._id} className="hover:bg-gray-50/80 transition-colors">
+                                                <td className="px-6 py-4 flex items-center gap-3">
+                                                    {product.Image ? (
+                                                        <img
+                                                            src={`${product.Image}`}
+                                                            alt={product.Name}
+                                                            className="w-12 h-12 rounded-lg object-cover border border-gray-200 shrink-0"
+                                                        />
+                                                    ) : (
+                                                        <div className="w-12 h-12 rounded-lg bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-400 shrink-0">
+                                                            <FiImage className="w-6 h-6" />
+                                                        </div>
+                                                    )}
+                                                    <div>
+                                                        <p className="font-semibold text-gray-900">{product.Name}</p>
+                                                        <p className="text-xs text-gray-500">ID: #{product._id ? product._id.slice(-6) : 'PROD'}</p>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-4 text-gray-600 font-medium">{product.Category}</td>
+                                                <td className="px-6 py-4 text-gray-400 line-through">₹{product.Price}</td>
+                                                <td className="px-6 py-4 font-bold text-gray-900">₹{product.PriceAfterDiscount}</td>
+                                                <td className="px-6 py-4 text-gray-700 font-medium">{product.Stock} pcs</td>
+                                                <td className="px-6 py-4">
+                                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                                                        In Stock
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4 text-right space-x-2">
+                                                    <button className="p-1.5 text-gray-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors" onClick={() => {handleEdit(product._id)}}>
+                                                        <FiEdit2 className="w-4 h-4" />
+                                                    </button>
+                                                    <button className="p-1.5 text-gray-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" onClick={() => { handleDelete(product._id) }}>
+                                                        <FiTrash2 className="w-4 h-4" />
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    ) : (
+                                        <tr>
+                                            <td colSpan="7" className="px-6 py-12 text-center">
+                                                <div className="flex flex-col items-center justify-center space-y-3">
+                                                    <div className="w-12 h-12 rounded-full bg-amber-50 flex items-center justify-center text-amber-500">
+                                                        <FiPackage className="w-6 h-6" />
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-base font-semibold text-gray-900">No products found</p>
+                                                        <p className="text-xs text-gray-500 mt-0.5">Try searching with a different title or keyword.</p>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </section>
 
@@ -339,7 +338,7 @@ export default function ShopkeeperDashboard() {
                                     className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
                                     required
                                 >
-                                    <option value="">Select Category</option>
+                                    <option value="">Select Category Name</option>
                                     <option value="Men">Men</option>
                                     <option value="Women">Women</option>
                                     <option value="Electronics">Electronics</option>

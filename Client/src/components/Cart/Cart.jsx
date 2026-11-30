@@ -10,9 +10,12 @@ function Cart() {
     const [Subtotal, setSubTotal] = useState();
     const cartProduct = async () => {
         try {
-            const user = await axios.get(`${URL}/userVerification`, { withCredentials: true });
+            const user = await axios.get(`${URL}/userVerification?role=user`, {
+                withCredentials: true
+            });
             const { userId } = user.data;
             const res = await axios.post(`${URL}/Product/Cart/CartItem`, { userId });
+            console.log(res);
             const { success, data, totalPrice } = res.data;
             if (success) {
                 setCartItem(data);
@@ -30,8 +33,8 @@ function Cart() {
     const handleDeleteProduct = async (id) => {
         try {
             const res = await axios.delete(`${URL}/Product/Cart/CartItem/${id}`);
-            const {success} = res.data;
-            if(success){
+            const { success } = res.data;
+            if (success) {
                 cartProduct();
             }
         }

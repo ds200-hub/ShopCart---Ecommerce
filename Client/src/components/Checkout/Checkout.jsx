@@ -10,11 +10,11 @@ function Checkout() {
     const [totalPrice, setTotalPrice] = useState();
     const [id, setId] = useState();
     const [formData, setFormData] = useState({
-        fullName:"",
-        phoneNo:"",
-        streetAddress:"",
-        city:"",
-        pincode:""
+        fullName: "",
+        phoneNo: "",
+        streetAddress: "",
+        city: "",
+        pincode: ""
     });
 
     const navigate = useNavigate();
@@ -22,7 +22,9 @@ function Checkout() {
     useEffect(() => {
         const cartItems = async () => {
             try {
-                const user = await axios.get(`${URL}/userVerification`, { withCredentials: true });
+                const user = await axios.get(`${URL}/userVerification?role=user`, {
+                    withCredentials: true
+                });
                 const { userId } = user.data;
                 setId(userId);
                 const res = await axios.post(`${URL}/Product/Cart/CartItem`, { userId });
@@ -41,10 +43,10 @@ function Checkout() {
     }, []);
 
     const handleForm = (e) => {
-        const {name, value} = e.target;
+        const { name, value } = e.target;
         setFormData({
             ...formData,
-            [name]:value
+            [name]: value
         });
     }
 
@@ -71,8 +73,8 @@ function Checkout() {
                         razorpay_order_id: response.razorpay_order_id,
                         razorpay_payment_id: response.razorpay_payment_id,
                         razorpay_signature: response.razorpay_signature,
-                        carts: cart,      
-                        shippingAddress: formData, 
+                        carts: cart,
+                        shippingAddress: formData,
                         userId: id
                     };
 

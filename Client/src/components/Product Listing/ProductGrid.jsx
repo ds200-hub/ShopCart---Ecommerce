@@ -11,8 +11,11 @@ function ProductGrid({ productData }) {
     const handleAddToCart = async (ProductId, price) => {
         let userID;
         if (!flag) {
-            const isUser = await axios.get(`${URL}/userVerification`, { withCredentials: true });
+            const isUser = await axios.get(`${URL}/userVerification?role=user`, {
+                withCredentials: true
+            });
             const { success, userId, role } = isUser.data;
+            console.log(isUser);
             if (success && role != "user") {
                 navigate("/Login");
                 return;

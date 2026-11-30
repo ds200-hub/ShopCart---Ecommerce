@@ -15,6 +15,8 @@ const userVerification = require("../Util/UserVerification");
 const { upload } = require("../cloudConfig.js");
 const sellerProducts = require("../Controllers/SellerProductGetController.js");
 const deleteSellerProduct = require("../Controllers/DeleteSellerProductController.js");
+const getProduct = require("../Controllers/GetProductController.js");
+const UpdateProduct  = require("../Controllers/UpdateProductController.js");
 
 const router = require("express").Router();
 
@@ -34,9 +36,12 @@ router.post('/orders/verify-and-save', orderPlaced);
 
 router.post('/user/account', orderPlacedProducts);
 
-router.post('/uploadProduct',upload.single("image"), uploadProduct);
+router.post('/uploadProduct', upload.single("image"), uploadProduct);
 router.post('/sellerProducts', sellerProducts);
 
 router.delete('/sellerProduct/deleteProduct', deleteSellerProduct);
+
+router.get('/getProduct/:id', getProduct);
+router.put('/updateProduct/:id', upload.single("image"), UpdateProduct);
 
 module.exports = router;

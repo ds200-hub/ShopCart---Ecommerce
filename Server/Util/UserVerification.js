@@ -5,6 +5,8 @@ require("dotenv").config();
 const userVerification = async (req, res) => {
     const {role} = req.query;
 
+    console.log(role);
+
     let token;
     if(role == "user"){
         token = req.cookies.userToken;
