@@ -1,4 +1,4 @@
-import heroImg from "../../assets/images/hero-Img.png";
+import heroImg from "../../assets/Images/hero-Img.png";
 function Hero() {
     return (
         <>
