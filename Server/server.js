@@ -11,7 +11,7 @@ require('dotenv').config();
 const port = 3000;
 
 app.use(cors({
-    origin: ['http://localhost:5173', process.env.VITE_BASE_URL,'https://shop-cart-ecommerce-gcce.vercel.app/'],
+    origin: ['http://localhost:5173', process.env.VITE_BASE_URL,'https://shop-cart-ecommerce-gcce.vercel.app'],
     methods: ['GET', 'POST', 'DELETE', 'PUT', 'PATCH'],
     allowedHeaders: [
         "Content-Type",
