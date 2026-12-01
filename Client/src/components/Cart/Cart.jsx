@@ -89,7 +89,7 @@ function Cart() {
                                                         {item.productId.Category}
                                                     </p>
                                                     <p className="text-gray-900 font-bold text-sm mt-1">
-                                                        {item.productId.PriceAfterDiscount}
+                                                        ₹{item.productId.PriceAfterDiscount}
                                                     </p>
                                                 </div>
                                             </div>
