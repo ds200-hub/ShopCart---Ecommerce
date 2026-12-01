@@ -15,6 +15,7 @@ function ProductGrid({ productData }) {
                 withCredentials: true
             });
             const { success, userId, role } = isUser.data;
+            console.log(isUser.data);
 
             if (success && role != "user") {
                 navigate("/Login");
