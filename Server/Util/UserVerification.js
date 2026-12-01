@@ -16,6 +16,7 @@ const userVerification = async (req, res) => {
     }
 
     if (!token) {
+        console.log("Working");
         return res.json({ success: false });
     }
 
