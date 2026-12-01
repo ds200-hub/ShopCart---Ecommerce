@@ -36,14 +36,16 @@ const signUpController = async (req, res) => {
 
     if (result.role == "user") {
         res.cookie("userToken", token, {
-            withCredentials: true,
-            httpOnly: false,
+            httpOnly: true,
+            secure: true,
+            sameSite: "none"
         });
     }
     else {
         res.cookie("sellerToken", token, {
-            withCredentials: true,
-            httpOnly: false,
+            httpOnly: true,
+            secure: true,
+            sameSite: "none"
         });
     }
 
@@ -74,14 +76,16 @@ const loginController = async (req, res) => {
 
     if (user.role == "user") {
         res.cookie("userToken", token, {
-            withCredentials: true,
-            httpOnly: false,
+            httpOnly: true,
+            secure: true,
+            sameSite: "none"
         });
     }
     else {
         res.cookie("sellerToken", token, {
-            withCredentials: true,
-            httpOnly: false,
+            httpOnly: true,
+            secure: true,
+            sameSite: "none"
         });
     }
 
