@@ -15,7 +15,7 @@ function ProductGrid({ productData }) {
                 withCredentials: true
             });
             const { success, userId, role } = isUser.data;
-            console.log(isUser);
+
             if (success && role != "user") {
                 navigate("/Login");
                 return;
@@ -29,7 +29,15 @@ function ProductGrid({ productData }) {
             }
         }
         try {
-            const res = await axios.post(`${URL}/Product/Cart`, { ProductId, price, id: userID || id });
+            const res = await axios.post(`${URL}/Product/Cart`, {
+                ProductId,
+                price,
+                id: userID || id,
+                role: "user"
+            }, {
+                withCredentials: true
+            });
+            console.log(res);
             const { success } = res.data;
             if (success) {
                 navigate("/Cart");

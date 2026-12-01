@@ -3,7 +3,7 @@ const cartModel = require("../Schema/CartSchema");
 const userModel = require("../Schema/UserSchema");
 require("dotenv").config();
 const userVerification = async (req, res) => {
-    const {role} = req.query;
+    const role = req.query.role || req.body?.role;
 
     console.log(role);
 

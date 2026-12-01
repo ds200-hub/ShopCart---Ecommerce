@@ -23,7 +23,7 @@ const router = require("express").Router();
 router.get("/Product", productController);
 router.post("/Login", loginController);
 router.post("/Signup", signUpController);
-router.post("/Product/Cart", cartController);
+router.post("/Product/Cart",userVerification, cartController);
 router.post("/Product/Cart/CartItem", cartItem);
 router.delete("/Product/Cart/CartItem/:id", deleteCartItem);
 router.patch("/Product/Cart/CartItem/qtyUpdate/:id", cartItemQtyController);
