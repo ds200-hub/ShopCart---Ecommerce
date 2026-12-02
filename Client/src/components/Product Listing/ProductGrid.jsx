@@ -98,7 +98,7 @@ function ProductGrid({ productData = [], loading = false }) {
             {errorMsg && (
                 <div
                     role="alert"
-                    className="mb-4 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700"
+                    className="mb-4 mx-1 sm:mx-3 lg:ml-0 lg:mr-3 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700"
                 >
                     <span>{errorMsg}</span>
                     <button
@@ -111,28 +111,28 @@ function ProductGrid({ productData = [], loading = false }) {
                 </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mr-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6 mx-1 sm:mx-3 lg:ml-0 lg:mr-3">
                 {showLoading ? (
                     [1, 2, 3, 4, 5, 6, 7, 8].map((skeleton) => (
                         <div
                             key={skeleton}
-                            className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm flex flex-col justify-between animate-pulse"
+                            className="rounded-xl border border-gray-200 bg-white p-2.5 sm:p-4 shadow-sm flex flex-col justify-between animate-pulse"
                         >
                             <div>
-                                <div className="h-44 w-full rounded-lg bg-gray-200" />
+                                <div className="h-32 sm:h-44 w-full rounded-lg bg-gray-200" />
 
                                 <div className="mt-3 space-y-2">
                                     <div className="flex items-center justify-between gap-2">
-                                        <div className="h-3 w-16 rounded bg-orange-100" />
-                                        <div className="h-3 w-20 rounded bg-gray-200" />
+                                        <div className="h-3 w-14 sm:w-16 rounded bg-orange-100" />
+                                        <div className="h-3 w-16 sm:w-20 rounded bg-gray-200" />
                                     </div>
 
                                     <div className="h-4 w-3/4 rounded bg-gray-200" />
 
                                     <div className="pt-1 flex items-center gap-2">
-                                        <div className="h-5 w-16 rounded bg-gray-200" />
-                                        <div className="h-3 w-12 rounded bg-gray-200" />
-                                        <div className="h-4 w-14 rounded bg-emerald-100" />
+                                        <div className="h-5 w-14 sm:w-16 rounded bg-gray-200" />
+                                        <div className="h-3 w-10 sm:w-12 rounded bg-gray-200" />
+                                        <div className="h-4 w-12 sm:w-14 rounded bg-emerald-100" />
                                     </div>
                                 </div>
                             </div>
@@ -149,21 +149,21 @@ function ProductGrid({ productData = [], loading = false }) {
                         return (
                             <div
                                 key={item._id}
-                                className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm hover:shadow-lg transition flex flex-col justify-between"
+                                className="rounded-xl border border-gray-200 bg-white p-2.5 sm:p-4 shadow-sm hover:shadow-lg transition flex flex-col justify-between"
                             >
                                 <div>
                                     <img
                                         src={item.Image}
                                         alt={item.Name || "Product image"}
-                                        className="h-44 w-full rounded-lg object-cover"
+                                        className="h-32 sm:h-44 w-full rounded-lg object-cover"
                                     />
 
-                                    <div className="mt-3 space-y-1.5">
-                                        <div className="flex items-center justify-between gap-2">
-                                            <span className="text-[11px] font-semibold text-orange-500 uppercase tracking-wide">
+                                    <div className="mt-2.5 sm:mt-3 space-y-1 sm:space-y-1.5">
+                                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2">
+                                            <span className="text-[10px] sm:text-[11px] font-semibold text-orange-500 uppercase tracking-wide truncate">
                                                 {item.Category}
                                             </span>
-                                            <span className="text-[11px] text-gray-400 font-medium truncate">
+                                            <span className="text-[10px] sm:text-[11px] text-gray-400 font-medium truncate">
                                                 Seller:{" "}
                                                 <span className="text-gray-600 font-semibold">
                                                     {item.shopName}
@@ -171,23 +171,23 @@ function ProductGrid({ productData = [], loading = false }) {
                                             </span>
                                         </div>
 
-                                        <h3 className="font-semibold text-sm text-gray-800 line-clamp-2 leading-snug">
+                                        <h3 className="font-semibold text-xs sm:text-sm text-gray-800 line-clamp-2 leading-snug">
                                             {item.Name}
                                         </h3>
 
-                                        <div className="pt-1 flex items-baseline gap-2 flex-wrap">
-                                            <span className="text-base font-bold text-gray-900">
+                                        <div className="pt-1 flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
+                                            <span className="text-sm sm:text-base font-bold text-gray-900">
                                                 ₹{Number(finalPrice).toLocaleString("en-IN")}
                                             </span>
 
                                             {originalPrice > finalPrice && (
-                                                <span className="line-through text-xs text-gray-400">
+                                                <span className="line-through text-[11px] sm:text-xs text-gray-400">
                                                     ₹{Number(originalPrice).toLocaleString("en-IN")}
                                                 </span>
                                             )}
 
                                             {discount > 0 && (
-                                                <span className="text-emerald-600 text-xs font-semibold bg-emerald-50 px-1.5 py-0.5 rounded">
+                                                <span className="text-emerald-600 text-[10px] sm:text-xs font-semibold bg-emerald-50 px-1.5 py-0.5 rounded">
                                                     {discount}% OFF
                                                 </span>
                                             )}
@@ -198,7 +198,7 @@ function ProductGrid({ productData = [], loading = false }) {
                                 <button
                                     type="button"
                                     disabled={addingId === item._id}
-                                    className="mt-4 w-full rounded-lg bg-orange-500 py-2 text-sm font-medium text-white hover:bg-orange-600 disabled:opacity-60 disabled:cursor-not-allowed transition"
+                                    className="mt-3 sm:mt-4 w-full rounded-lg bg-orange-500 py-2 text-xs sm:text-sm font-medium text-white hover:bg-orange-600 disabled:opacity-60 disabled:cursor-not-allowed transition"
                                     onClick={() => handleAddToCart(item._id, finalPrice)}
                                 >
                                     {addingId === item._id ? "Adding..." : "Add to Cart"}
