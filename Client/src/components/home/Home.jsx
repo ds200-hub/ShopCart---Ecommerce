@@ -4,11 +4,11 @@ import Hero from "./Hero";
 
 function Home() {
     return (
-        <>
-            <Hero></Hero>
-            <Cateogory></Cateogory>
-            <FeaturedProduct></FeaturedProduct>
-        </>
+        <main className="w-full overflow-x-hidden">
+            <Hero />
+            <Cateogory />
+            <FeaturedProduct />
+        </main>
     );
 }
 
