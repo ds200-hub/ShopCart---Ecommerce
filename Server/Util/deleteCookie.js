@@ -1,9 +1,8 @@
 const deleteCookie = (req, res) => {
     const { role } = req.body;
-    // res.clearCookie("userToken", {
-    //         httpOnly: false,
-    //         path: "/"
-    //     });
+
+    console.log(role);
+
     if (role == "user") {
         res.clearCookie("userToken", {
             httpOnly: false,

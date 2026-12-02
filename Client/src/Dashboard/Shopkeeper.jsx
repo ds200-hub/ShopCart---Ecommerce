@@ -34,7 +34,10 @@ export default function ShopkeeperDashboard() {
 
     const getVerify = async () => {
         try {
-            const isUser = await axios.get(`${URL}/userVerification`, { withCredentials: true });
+           const isUser = await axios.get(`${URL}/userVerification?role=seller`, {
+                    withCredentials: true,
+                });
+            console.log(isUser);
             const { success, userId, role } = isUser.data;
 
             if (success && role === "seller") {
