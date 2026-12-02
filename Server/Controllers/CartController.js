@@ -7,7 +7,7 @@ const cartController = async (req, res) => {
             userId: id,
             items: [
                 {
-                    productId: ProductId
+                    productId: ProductId 
                 }
             ],
             totalPrice: price

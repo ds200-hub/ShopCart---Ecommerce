@@ -15,7 +15,7 @@ const userVerification = async (req, res, next) => {
         token = req.cookies.sellerToken;
     }
 
-    if (!token) {
+    if (!token) { 
         console.log("Working");
         return res.json({ success: false });
     }

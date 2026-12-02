@@ -1,6 +1,5 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 const URL = import.meta.env.VITE_BASE_URL;
 const Key = import.meta.env.VITE_KEY_ID;
@@ -9,6 +8,8 @@ function Checkout() {
     const [cart, setCart] = useState([]);
     const [totalPrice, setTotalPrice] = useState();
     const [id, setId] = useState();
+    const [loading, setLoading] = useState(true);
+    const [placingOrder, setPlacingOrder] = useState(false);
     const [formData, setFormData] = useState({
         fullName: "",
         phoneNo: "",
@@ -21,6 +22,7 @@ function Checkout() {
 
     useEffect(() => {
         const cartItems = async () => {
+            setLoading(true);
             try {
                 const user = await axios.get(`${URL}/userVerification?role=user`, {
                     withCredentials: true
@@ -35,9 +37,11 @@ function Checkout() {
                 }
             }
             catch (err) {
-                console.log(err.response.data.message);
+                console.log(err.response?.data?.message || err.message);
             }
-
+            finally {
+                setLoading(false);
+            }
         }
         cartItems();
     }, []);
@@ -51,6 +55,7 @@ function Checkout() {
     }
 
     const handlePlaceOrder = async () => {
+        setPlacingOrder(true);
         try {
             const { data } = await axios.post(`${URL}/payment/create-order`, {
                 amount: totalPrice,
@@ -105,8 +110,11 @@ function Checkout() {
         } catch (error) {
             console.error('Payment initialization error:', error);
             alert('Unable to initiate payment. Please try again.');
+        } finally {
+            setPlacingOrder(false);
         }
     }
+
     return (
         <>
             <div className="min-h-screen bg-gray-50 flex flex-col justify-between">
@@ -194,42 +202,78 @@ function Checkout() {
                                 Order Details
                             </h2>
 
-                            {/* Item Preview */}
-                            {cart.map((cartItem) => (
-                                <div key={cartItem._id} className="flex items-center gap-3 pb-4 border-b border-gray-100 text-sm">
-                                    <img
-                                        src={`${cartItem.items[0].productId.Image}`}
-                                        alt="Product"
-                                        className="w-12 h-12 object-contain bg-gray-50 rounded border border-gray-100"
-                                    />
-                                    <div className="flex-1">
-                                        <p className="font-semibold text-gray-800 truncate">Nike Air Max Running Shoes</p>
-                                        <p className="text-xs text-gray-500">Qty: {cartItem.items[0].quantity}</p>
+                            {loading ? (
+                                <div className="animate-pulse">
+                                    <div className="space-y-4 pb-4 border-b border-gray-100">
+                                        {[1, 2].map((skeleton) => (
+                                            <div key={skeleton} className="flex items-center gap-3">
+                                                <div className="w-12 h-12 bg-gray-200 rounded shrink-0" />
+                                                <div className="flex-1 space-y-2">
+                                                    <div className="h-4 bg-gray-200 rounded w-3/4" />
+                                                    <div className="h-3 bg-gray-200 rounded w-1/4" />
+                                                </div>
+                                                <div className="h-4 bg-gray-200 rounded w-12" />
+                                            </div>
+                                        ))}
                                     </div>
-                                    <p className="font-bold text-gray-900">₹{cartItem.items[0].productId.PriceAfterDiscount * cartItem.items[0].quantity}</p>
-                                </div>
-                            ))}
 
-                            <div className="space-y-3 text-sm text-gray-600 mt-4">
-                                <div className="flex justify-between">
-                                    <span>Subtotal</span>
-                                    <span className="font-semibold text-gray-800">₹{totalPrice}</span>
+                                    <div className="space-y-3 text-sm mt-4">
+                                        <div className="flex justify-between">
+                                            <span className="h-4 w-16 bg-gray-200 rounded" />
+                                            <span className="h-4 w-14 bg-gray-200 rounded" />
+                                        </div>
+                                        <div className="flex justify-between">
+                                            <span className="h-4 w-16 bg-gray-200 rounded" />
+                                            <span className="font-semibold text-green-600">FREE</span>
+                                        </div>
+                                        <div className="border-t border-gray-100 pt-3 flex justify-between items-center">
+                                            <span className="h-5 w-24 bg-gray-200 rounded" />
+                                            <span className="h-5 w-16 bg-gray-200 rounded" />
+                                        </div>
+                                    </div>
                                 </div>
-                                <div className="flex justify-between">
-                                    <span>Delivery</span>
-                                    <span className="font-semibold text-green-600">FREE</span>
-                                </div>
-                                <div className="border-t border-gray-100 pt-3 flex justify-between text-base font-bold text-gray-900">
-                                    <span>Total Amount</span>
-                                    <span>₹{totalPrice}</span>
-                                </div>
-                            </div>
+                            ) : (
+                                <>
+                                    {/* Item Preview */}
+                                    {cart.map((cartItem) => (
+                                        <div key={cartItem._id} className="flex items-center gap-3 pb-4 border-b border-gray-100 text-sm">
+                                            <img
+                                                src={`${cartItem.items[0].productId.Image}`}
+                                                alt="Product"
+                                                className="w-12 h-12 object-contain bg-gray-50 rounded border border-gray-100"
+                                            />
+                                            <div className="flex-1">
+                                                <p className="font-semibold text-gray-800 truncate">Nike Air Max Running Shoes</p>
+                                                <p className="text-xs text-gray-500">Qty: {cartItem.items[0].quantity}</p>
+                                            </div>
+                                            <p className="font-bold text-gray-900">₹{cartItem.items[0].productId.PriceAfterDiscount * cartItem.items[0].quantity}</p>
+                                        </div>
+                                    ))}
+
+                                    <div className="space-y-3 text-sm text-gray-600 mt-4">
+                                        <div className="flex justify-between">
+                                            <span>Subtotal</span>
+                                            <span className="font-semibold text-gray-800">₹{totalPrice}</span>
+                                        </div>
+                                        <div className="flex justify-between">
+                                            <span>Delivery</span>
+                                            <span className="font-semibold text-green-600">FREE</span>
+                                        </div>
+                                        <div className="border-t border-gray-100 pt-3 flex justify-between text-base font-bold text-gray-900">
+                                            <span>Total Amount</span>
+                                            <span>₹{totalPrice}</span>
+                                        </div>
+                                    </div>
+                                </>
+                            )}
 
                             <button
-                                to="/order-success"
-                                className="mt-6 w-full bg-orange-500 hover:bg-orange-600 text-white font-medium py-3 rounded-lg transition shadow-sm block text-center" onClick={handlePlaceOrder}
+                                type="button"
+                                disabled={loading || placingOrder}
+                                className="mt-6 w-full bg-orange-500 hover:bg-orange-600 disabled:opacity-60 disabled:cursor-not-allowed text-white font-medium py-3 rounded-lg transition shadow-sm block text-center"
+                                onClick={handlePlaceOrder}
                             >
-                                Place Order
+                                {placingOrder ? "Processing..." : "Place Order"}
                             </button>
                         </div>
 

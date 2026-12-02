@@ -1,5 +1,11 @@
+import { useNavigate } from "react-router-dom";
 import heroImg from "../../assets/Images/hero-Img.png";
+
 function Hero() {
+    const navigate = useNavigate();
+    const handleShopBtn = () => {
+        navigate('/ProductListing');
+    }
     return (
         <>
             <div className="w-full h-auto min-h-110 bg-[#fae1c5] grid grid-cols-1 md:grid-cols-2 mb-8 relative top-23">
@@ -20,7 +26,7 @@ function Hero() {
                         prices. Shop now and enjoy exclusive discounts.
                     </p>
 
-                    <button className="bg-orange-500 text-white px-8 py-3 rounded-lg w-fit hover:bg-orange-600 transition">
+                    <button className="bg-orange-500 text-white px-8 py-3 rounded-lg w-fit hover:bg-orange-600 transition" onClick={handleShopBtn}>
                         Shop Now
                     </button>
 
