@@ -16,9 +16,9 @@ import EditProduct from "./Dashboard/EditPage";
 function App() {
   let location = useLocation();
   const hideLayout =
-    location.pathname == "/Login" ||
-    location.pathname == "/Signup" ||
-    location.pathname == "/shop/shopDashboard";
+    location.pathname === "/Login" ||
+    location.pathname === "/Signup" ||
+    location.pathname.startsWith("/shop/shopDashboard");
 
   return (
     <>
