@@ -15,8 +15,6 @@ function Account() {
     Email: ""
   });
 
-  console.log(user);
-
   const checkUser = async () => {
     setLoading(true);
     try {

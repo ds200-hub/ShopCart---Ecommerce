@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { FiShoppingBag, FiUser, FiMail, FiLock, FiArrowRight, FiUsers, FiChevronDown } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { IoEllipseSharp } from 'react-icons/io5';
+import { toast } from 'react-toastify';
 
 const URL = import.meta.env.VITE_BASE_URL;
 
@@ -15,7 +15,7 @@ function SignupPage() {
     confirmPassword: "",
     role: "user"
   });
-  
+
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const handleInput = (e) => {
@@ -34,20 +34,36 @@ function SignupPage() {
   };
 
   const handleSubmit = async () => {
+    if (!formData.name.trim() || !formData.email.trim() || !formData.password.trim() || !formData.confirmPassword.trim()) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      toast.error("Passwords do not match");
+      return;
+    }
+
     try {
       const res = await axios.post(`${URL}/Signup`, formData, { withCredentials: true });
-      const { success, role} = res.data;
-      if(success){
-        if(role == "user"){
+      const { success, role, message } = res.data;
+      if (success) {
+        toast.success(message || "Account created successfully");
+        if (role == "user") {
           navigate("/");
-        }
-        else{
+        } else {
           navigate("/shop/shopDashboard");
         }
+      } else {
+        toast.error(message || "Signup failed. Please try again.");
       }
-    }
-    catch (err) {
-      console.log(err.response.data.message);
+    } catch (err) {
+      const errorMessage =
+        err?.response?.data?.message ||
+        (err?.response?.status === 400 || err?.response?.status === 409
+          ? "Invalid details or account already exists"
+          : "Signup failed. Please try again.");
+      toast.error(errorMessage);
     }
   };
 
@@ -92,17 +108,15 @@ function SignupPage() {
                 <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden z-20 text-sm">
                   <div
                     onClick={() => handleRoleSelect("user")}
-                    className={`px-4 py-2.5 cursor-pointer transition-colors flex items-center justify-between ${
-                      formData.role === "user" ? "bg-orange-50 text-orange-600 font-medium" : "text-gray-700 hover:bg-gray-50"
-                    }`}
+                    className={`px-4 py-2.5 cursor-pointer transition-colors flex items-center justify-between ${formData.role === "user" ? "bg-orange-50 text-orange-600 font-medium" : "text-gray-700 hover:bg-gray-50"
+                      }`}
                   >
                     User (Buy Products)
                   </div>
                   <div
                     onClick={() => handleRoleSelect("seller")}
-                    className={`px-4 py-2.5 cursor-pointer transition-colors flex items-center justify-between ${
-                      formData.role === "seller" ? "bg-orange-50 text-orange-600 font-medium" : "text-gray-700 hover:bg-gray-50"
-                    }`}
+                    className={`px-4 py-2.5 cursor-pointer transition-colors flex items-center justify-between ${formData.role === "seller" ? "bg-orange-50 text-orange-600 font-medium" : "text-gray-700 hover:bg-gray-50"
+                      }`}
                   >
                     Seller (Sell Products)
                   </div>

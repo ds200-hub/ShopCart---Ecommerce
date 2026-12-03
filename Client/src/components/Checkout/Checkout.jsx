@@ -27,6 +27,9 @@ function Checkout() {
                 const user = await axios.get(`${URL}/userVerification?role=user`, {
                     withCredentials: true
                 });
+                if(!user.data.success){
+                    navigate('/Login');
+                }
                 const { userId } = user.data;
                 setId(userId);
                 const res = await axios.post(`${URL}/Product/Cart/CartItem`, { userId });

@@ -1,14 +1,12 @@
-import React from 'react';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { FiShoppingBag, FiMail, FiLock, FiArrowRight } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
-import axios from "axios";
+import axios from 'axios';
+import { toast } from 'react-toastify';
 
 const URL = import.meta.env.VITE_BASE_URL;
 
-
 function LoginPage() {
-
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     email: "",
@@ -18,27 +16,41 @@ function LoginPage() {
   const handleInput = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
-  }
+  };
+
   const handleSubmit = async () => {
+    if (!formData.email.trim() || !formData.password.trim()) {
+      toast.error("Please enter both email and password");
+      return;
+    }
+
     try {
       const res = await axios.post(`${URL}/Login`, formData, { withCredentials: true });
-      const { success, id, role } = res.data;
+      const { success, id, role, message } = res.data;
       if (success) {
+        toast.success(message || "Login successful");
         if (role == "user") {
           navigate('/');
-        }
-        else{
+        } else {
           navigate('/shop/shopDashboard');
         }
+      } else {
+        toast.error(message || "Invalid email or password");
       }
+    } catch (err) {
+      const errorMessage =
+        err?.response?.data?.message ||
+        (err?.response?.status === 401 || err?.response?.status === 400
+          ? "Invalid email or password"
+          : "Login failed. Please try again.");
+      toast.error(errorMessage);
     }
-    catch (err) {
-      console.log(err.response.data.message);
-    }
-  }
+  };
+
   const handleNavigate = () => {
     navigate('/Signup');
-  }
+  };
+
   return (
     <div className="h-dvh w-full overflow-hidden bg-[#fedac2]/30 flex items-center justify-center p-4 font-sans box-border">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8 sm:p-10 border border-orange-100/50">
@@ -95,7 +107,8 @@ function LoginPage() {
 
           <button
             type="button"
-            className="w-full py-2.5 px-4 bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 flex items-center justify-center gap-2 group" onClick={handleSubmit}
+            className="w-full py-2.5 px-4 bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 flex items-center justify-center gap-2 group"
+            onClick={handleSubmit}
           >
             <span>Sign In</span>
             <FiArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
@@ -103,7 +116,7 @@ function LoginPage() {
         </form>
 
         {/* Footer Link */}
-        <div className="mt-8 text-center text-sm text-gray-500" >
+        <div className="mt-8 text-center text-sm text-gray-500">
           Don't have an account?{' '}
           <a href="#signup" className="text-orange-500 font-semibold hover:text-orange-600 transition-colors" onClick={handleNavigate}>
             Sign Up
