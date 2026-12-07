@@ -160,12 +160,10 @@ function Account() {
                   </div>
                 ))}
               </div>
-            ) : (
+            ) : listOfOrders && listOfOrders.length > 0 ? (
               <div className="space-y-4">
-
                 {listOfOrders.map((order, idx) => (
-
-                  <div key={idx} className="border border-gray-200 rounded-xl p-4 hover:border-gray-300 transition">
+                  <div key={order.orderId || idx} className="border border-gray-200 rounded-xl p-4 hover:border-gray-300 transition">
                     <div className="flex flex-wrap justify-between items-center gap-2 border-b border-gray-100 pb-3 mb-3 text-xs sm:text-sm">
                       <div>
                         <span className="text-gray-500">Order ID: </span>
@@ -196,7 +194,24 @@ function Account() {
                     </div>
                   </div>
                 ))}
-
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center text-center py-12 px-4 border border-dashed border-gray-200 rounded-xl bg-gray-50/60">
+                <div className="w-14 h-14 bg-orange-100 text-orange-500 rounded-full flex items-center justify-center text-2xl mb-4">
+                  <FiPackage />
+                </div>
+                <h3 className="text-base font-bold text-gray-800 mb-1">
+                  No orders yet
+                </h3>
+                <p className="text-sm text-gray-500 max-w-sm mb-6">
+                  You haven&apos;t placed any orders yet. Explore our products to place your first order.
+                </p>
+                <button
+                  onClick={() => navigate("/Products")}
+                  className="bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold py-2.5 px-5 rounded-xl transition duration-200"
+                >
+                  Browse Products
+                </button>
               </div>
             )}
           </div>

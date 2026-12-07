@@ -4,7 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 
-const URL = import.meta.env.VITE_BASE_URL;
+const BASE_URL = (import.meta.env.VITE_BASE_URL || "").replace(/\/+$/, "");
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function SignupPage() {
   const navigate = useNavigate();
@@ -16,40 +17,138 @@ function SignupPage() {
     role: "user"
   });
 
+  const [errors, setErrors] = useState({});
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleInput = (e) => {
     const { name, value } = e.target;
-    console.log(name, value);
-    setFormData({ ...formData, [name]: value });
+    setFormData((prev) => ({ ...prev, [name]: value }));
+
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
+    }
   };
 
   const handleRoleSelect = (value) => {
-    setFormData({ ...formData, role: value });
+    setFormData((prev) => ({ ...prev, role: value }));
     setIsDropdownOpen(false);
   };
 
-  const handleNavigate = () => {
+  const handleNavigate = (e) => {
+    e.preventDefault();
     navigate('/Login');
   };
 
-  const handleSubmit = async () => {
-    if (!formData.name.trim() || !formData.email.trim() || !formData.password.trim() || !formData.confirmPassword.trim()) {
-      toast.error("Please fill in all fields");
+  const validateForm = () => {
+    const newErrors = {};
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+
+    if (!trimmedName) {
+      newErrors.name = "Full name is required";
+    } else if (trimmedName.length < 2) {
+      newErrors.name = "Full name must be at least 2 characters";
+    }
+
+    if (!trimmedEmail) {
+      newErrors.email = "Email address is required";
+    } else if (!EMAIL_REGEX.test(trimmedEmail)) {
+      newErrors.email = "Please enter a valid email address";
+    }
+
+    if (!formData.password) {
+      newErrors.password = "Password is required";
+    } else if (formData.password.length < 6) {
+      newErrors.password = "Password must be at least 6 characters";
+    }
+
+    if (!formData.confirmPassword) {
+      newErrors.confirmPassword = "Please confirm your password";
+    } else if (formData.password !== formData.confirmPassword) {
+      newErrors.confirmPassword = "Passwords do not match";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    if (!BASE_URL) {
+      toast.error("VITE_BASE_URL is not configured in .env");
       return;
     }
 
-    if (formData.password !== formData.confirmPassword) {
-      toast.error("Passwords do not match");
+    // Sync DOM input values in case browser autofill filled inputs without firing onChange
+    const currentForm = e.currentTarget;
+    const syncedData = {
+      name: currentForm.name?.value ?? formData.name,
+      email: currentForm.email?.value ?? formData.email,
+      password: currentForm.password?.value ?? formData.password,
+      confirmPassword: currentForm.confirmPassword?.value ?? formData.confirmPassword,
+      role: formData.role
+    };
+
+    setFormData(syncedData);
+
+    const trimmedName = syncedData.name.trim();
+    const trimmedEmail = syncedData.email.trim().toLowerCase();
+
+    const newErrors = {};
+    if (!trimmedName) {
+      newErrors.name = "Full name is required";
+    } else if (trimmedName.length < 2) {
+      newErrors.name = "Full name must be at least 2 characters";
+    }
+
+    if (!trimmedEmail) {
+      newErrors.email = "Email address is required";
+    } else if (!EMAIL_REGEX.test(trimmedEmail)) {
+      newErrors.email = "Please enter a valid email address";
+    }
+
+    if (!syncedData.password) {
+      newErrors.password = "Password is required";
+    } else if (syncedData.password.length < 6) {
+      newErrors.password = "Password must be at least 6 characters";
+    }
+
+    if (!syncedData.confirmPassword) {
+      newErrors.confirmPassword = "Please confirm your password";
+    } else if (syncedData.password !== syncedData.confirmPassword) {
+      newErrors.confirmPassword = "Passwords do not match";
+    }
+
+    setErrors(newErrors);
+
+    if (Object.keys(newErrors).length > 0) {
+      toast.error("Please fill all required fields properly");
       return;
     }
+
+    const payload = {
+      name: trimmedName,
+      email: trimmedEmail,
+      password: syncedData.password,
+      confirmPassword: syncedData.confirmPassword,
+      role: syncedData.role
+    };
 
     try {
-      const res = await axios.post(`${URL}/Signup`, formData, { withCredentials: true });
-      const { success, role, message } = res.data;
+      setIsSubmitting(true);
+      const res = await axios.post(`${BASE_URL}/Signup`, payload, {
+        withCredentials: true,
+        headers: { "Content-Type": "application/json" }
+      });
+
+      const { success, role, message } = res.data || {};
+
       if (success) {
         toast.success(message || "Account created successfully");
-        if (role == "user") {
+        if (role === "user") {
           navigate("/");
         } else {
           navigate("/shop/shopDashboard");
@@ -58,12 +157,20 @@ function SignupPage() {
         toast.error(message || "Signup failed. Please try again.");
       }
     } catch (err) {
-      const errorMessage =
+      console.error("Signup Error:", err?.response?.data || err.message);
+      const serverMessage =
         err?.response?.data?.message ||
+        err?.response?.data?.error;
+
+      const errorMessage =
+        serverMessage ||
         (err?.response?.status === 400 || err?.response?.status === 409
           ? "Invalid details or account already exists"
           : "Signup failed. Please try again.");
+
       toast.error(errorMessage);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -82,7 +189,7 @@ function SignupPage() {
         </div>
 
         {/* UI Template Form */}
-        <form className="space-y-4">
+        <form className="space-y-4" onSubmit={handleSubmit} noValidate>
           <div>
             <label className="block text-xs font-medium text-gray-700 mb-1.5">
               Account Type
@@ -137,11 +244,15 @@ function SignupPage() {
                 type="text"
                 id="name"
                 name="name"
+                autoComplete="name"
+                value={formData.name}
                 onChange={handleInput}
                 placeholder="John Doe"
-                className="w-full h-10 pl-10 pr-3.5 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                className={`w-full h-10 pl-10 pr-3.5 bg-gray-50 border rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-all ${errors.name ? "border-red-400 focus:ring-red-500" : "border-gray-200 focus:ring-orange-500"
+                  }`}
               />
             </div>
+            {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
           </div>
 
           <div>
@@ -156,11 +267,15 @@ function SignupPage() {
                 type="email"
                 id="email"
                 name="email"
+                autoComplete="email"
+                value={formData.email}
                 onChange={handleInput}
                 placeholder="name@example.com"
-                className="w-full h-10 pl-10 pr-3.5 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                className={`w-full h-10 pl-10 pr-3.5 bg-gray-50 border rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-all ${errors.email ? "border-red-400 focus:ring-red-500" : "border-gray-200 focus:ring-orange-500"
+                  }`}
               />
             </div>
+            {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
           </div>
 
           <div>
@@ -175,11 +290,15 @@ function SignupPage() {
                 type="password"
                 id="password"
                 name="password"
+                autoComplete="new-password"
+                value={formData.password}
                 onChange={handleInput}
                 placeholder="••••••••"
-                className="w-full h-10 pl-10 pr-3.5 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                className={`w-full h-10 pl-10 pr-3.5 bg-gray-50 border rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-all ${errors.password ? "border-red-400 focus:ring-red-500" : "border-gray-200 focus:ring-orange-500"
+                  }`}
               />
             </div>
+            {errors.password && <p className="text-xs text-red-500 mt-1">{errors.password}</p>}
           </div>
 
           <div>
@@ -194,19 +313,23 @@ function SignupPage() {
                 type="password"
                 id="confirmPassword"
                 name="confirmPassword"
+                autoComplete="new-password"
+                value={formData.confirmPassword}
                 onChange={handleInput}
                 placeholder="••••••••"
-                className="w-full h-10 pl-10 pr-3.5 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                className={`w-full h-10 pl-10 pr-3.5 bg-gray-50 border rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-all ${errors.confirmPassword ? "border-red-400 focus:ring-red-500" : "border-gray-200 focus:ring-orange-500"
+                  }`}
               />
             </div>
+            {errors.confirmPassword && <p className="text-xs text-red-500 mt-1">{errors.confirmPassword}</p>}
           </div>
 
           <button
-            type="button"
-            className="w-full h-10 bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 flex items-center justify-center gap-2 group mt-2"
-            onClick={handleSubmit}
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full h-10 bg-orange-500 hover:bg-orange-600 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-lg shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 flex items-center justify-center gap-2 group mt-2"
           >
-            <span>Create Account</span>
+            <span>{isSubmitting ? "Creating Account..." : "Create Account"}</span>
             <FiArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
           </button>
         </form>
